@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twente 블라인드 판독 · 새 20세트</title><link rel="stylesheet" href="../reader.css">
+<body>
+<header><h1>Twente 블라인드 판독 · 새 20세트</h1>
+<p><strong>접지 기준</strong> · 처음 닿는 부위(뒤꿈치 또는 앞꿈치)가 하강을 멈춘 첫 프레임. 닿아 보여도 아직 내려오는 중이면 제외.</p>
+<p>지정된 발만 판독하고, 앞뒤 프레임을 비교해 하강이 멈췄는지 확인하세요. 가림 등으로 확인할 수 없으면 판독 불가를 선택하세요. 좌우는 달리는 사람 기준입니다.</p></header>
+<div class="row"><label>판독자 ID <input id="rater" maxlength="7" placeholder="rater01~rater04" autocomplete="off"></label><button id="load">내 판독 열기</button></div>
+<section class="viewer">
+<div class="row"><label>세트 <select id="clip"></select></label><strong id="position" class="status"></strong></div>
+<div id="stage" class="stage" tabindex="0" aria-label="원본 프레임"><img id="frame" alt="현재 Twente 원본 프레임"></div>
+<input class="seek" type="range" id="seek" aria-label="프레임 이동" min="1">
+<div class="row"><button id="prev">← 이전</button><button id="next">다음 →</button><label>확대 <select id="zoom"><option value="1">화면 맞춤</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select></label></div>
+<div class="row"><button class="primary" id="mark">이 프레임 기록</button><button id="unknown">판독 불가 (?)</button><button id="clear">선택 지우기</button><button id="advance">다음 세트</button></div>
+<output id="current-answer" role="status"></output>
+</section>
+<section class="panel" style="margin-top:15px"><h2 id="progress">판독 응답</h2><textarea rows="3" id="result" readonly aria-label="블라인드 판독 결과"></textarea>
+<div class="row"><button id="download" class="primary">완료 CSV 다운로드</button><button id="backup">작업 중 CSV 백업</button><button id="copy">응답 복사</button></div>
+<div class="row"><label>내 CSV 가져오기 <input type="file" id="import" accept=".csv,text/csv"></label></div>
+<output id="notice" role="status"></output><output id="autosave"></output></section>
+<script src="deck.js"></script><script src="../reader-draft.js"></script><script src="reader.js"></script></body></html>

@@ -1,0 +1,5 @@
+dataset,setting,setting_role,n_participants,n_files,force_available,phase123_ground_truth_windows,good_extraction_windows,review_windows,median_speed_m_s,median_window_duration_s,complete_phase4_ground_truth_available,recommended_use
+Baker running environments,TM_FP,force_ground_truth_model_development,15,8214,True,8214,8179,35,3.0,0.7333039999999954,False,model development with force ground truth
+Baker running environments,OG_FP,force_ground_truth_overground_external_test_or_finetune,15,1176,True,1176,1174,2,2.8781763929675446,0.7499700000000119,False,held-out overground force test or participant fine-tuning
+Baker running environments,OG,imu_only_in_lab_domain_shift_test,15,607,False,0,0,0,2.856172813581363,1.9832540000000018,False,in-lab no-force domain-shift inference only
+Baker running environments,OUT,imu_only_outdoor_domain_shift_test,5,50,False,0,0,0,3.25149018562119,26.032291999999757,False,outdoor no-force domain-shift inference only

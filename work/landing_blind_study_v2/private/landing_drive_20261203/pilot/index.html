@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RunScope 접지 판독</title><link rel="stylesheet" href="reader.css">
+<body>
+<header><h1>IMG_0410_000 · 첫 접지 판독</h1>
+<p><strong>접지 기준</strong> · 처음 닿는 부위(뒤꿈치 또는 앞꿈치)가 하강을 멈춘 첫 프레임. 닿아 보여도 아직 내려오는 중이면 제외.</p>
+<p>앞뒤 프레임을 비교해 하강이 멈췄는지 확인하세요. 좌우는 달리는 사람 기준입니다.</p></header>
+<div class="row"><label>판독자 ID <input id="rater" maxlength="7" placeholder="rater01~rater04" autocomplete="off"></label><button id="load">내 판독 열기</button></div>
+<div class="layout">
+<section class="viewer">
+<div class="row">IMG_0410_000<strong id="position" class="status"></strong></div>
+<div id="stage" class="stage" tabindex="0" aria-label="영상 프레임"><img id="frame" alt="현재 원본 영상 프레임"></div>
+<input class="seek" type="range" id="seek" aria-label="프레임 탐색" min="1">
+<div class="row"><button data-step="-10">−10</button><button data-step="-1">← 이전</button><button data-step="1">다음 →</button><button data-step="10">+10</button><label>프레임 <input type="number" id="jump" min="1" size="5"></label><label>확대 <select id="zoom"><option value="1">화면 맞춤</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label></div>
+<p>방향키로 한 프레임, Shift와 방향키로 열 프레임씩 이동합니다. 확대하면 화면을 스크롤할 수 있습니다.</p>
+</section>
+<aside class="stack">
+<section class="panel"><h2>현재 프레임 기록</h2>
+<div class="row"><button data-mark="left">왼발 접지 (L)</button><button data-mark="right">오른발 접지 (R)</button></div>
+<div class="row"><button data-range="left">왼발 판독 불가 시작/끝</button><button data-range="right">오른발 판독 불가 시작/끝</button></div>
+<output id="open-ranges"></output><p>발이 가려져 접지를 판단할 수 없다면 해당 발의 시작과 끝 프레임을 기록하세요. 목록의 삭제 버튼으로 바로잡을 수 있습니다.</p>
+</section>
+<section class="panel"><h2 id="counts">기록</h2><div class="scroll" id="annotations"></div></section>
+<section class="panel"><h2>저장</h2>
+<label><input type="checkbox" id="completed"> 현재 영상 15초 판독 완료</label>
+<p id="completions"></p>
+<div class="row"><button class="primary" id="save">완료 CSV 다운로드</button><button id="backup">작업 중 CSV 백업</button></div>
+<details><summary>CSV 가져오기 · 다운로드가 어려울 때 복사</summary><div class="row"><input type="file" id="import" accept=".csv,text/csv"></div><textarea id="csv" rows="5" readonly aria-label="CSV 내용"></textarea></details>
+</section>
+<output id="notice" role="status" aria-live="polite"></output>
+<output id="autosave"></output>
+</aside>
+</div>
+<script src="manifest.js"></script><script src="reader-draft.js"></script><script src="reader.js"></script>
+</body></html>

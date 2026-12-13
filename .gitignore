@@ -1,0 +1,85 @@
+# macOS / Python / environments
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+.pytest_cache/
+.mypy_cache/
+node_modules/
+node_modules
+
+# Raw or downloaded datasets and media
+data/*
+!data/twente_rgb/
+data/twente_rgb/*
+!data/twente_rgb/SOURCE.md
+!data/twente_sensor/
+data/twente_sensor/*
+!data/twente_sensor/SPLIT_LOCK_v1.json
+!data/twente_sensor/DOWNLOAD_MANIFEST_v1.csv
+test_videos/
+*.rar
+*.zip
+*.part
+*.partial
+*.avi
+*.mp4
+*.mov
+*.mat
+*.c3d
+*.pt
+*.task
+
+# Reproducible intermediate pose tables for isolated boundary experiment
+experiments/boundary_regression_v1/artifacts/raw_pose/
+
+# Reproducible raw full-frame pose table; ROI table is retained for the case study
+case_studies/vimeo01_shadow_test/artifacts/pose/*.csv
+
+# Large generated artifacts
+video_v1/outputs/
+video_v1/test_outputs/*
+!video_v1/test_outputs/twente_locked_test/
+video_v1/test_outputs/twente_locked_test/*
+!video_v1/test_outputs/twente_locked_test/final_v3/
+video_v1/test_outputs/twente_locked_test/final_v3/*
+!video_v1/test_outputs/twente_locked_test/final_v3/LOCKED_TEST_REPORT.json
+outputs/*.zip
+outputs/*.xlsx
+outputs/*.inspect.ndjson
+work/*_derived/
+work/*_previews/
+work/*_pages/
+work/ppt_review/
+
+# Local runtime caches
+.cache/
+*.log
+
+
+# Local participant video review
+work/landing_visual_review_29/
+work/RunScope_landing_review_29.zip
+
+# Private inputs, credentials and generated artifacts
+local_inputs/
+local_outputs/
+*.zip
+*.npz
+*.npy
+*.joblib
+*.pkl
+*.gif
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.m4v
+*.mkv
+*.webm
+*.keystore
+*.jks
+*.pem
+.env*
+mobile/compose/connect.patch

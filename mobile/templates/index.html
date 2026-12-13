@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RunScope · 영상 분석</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f0;color:#173632;font:16px system-ui}main{max-width:760px;margin:auto;padding:20px}h1{font-size:28px}section{margin:14px 0;padding:20px;background:white;border-radius:16px}label{display:block;margin:14px 0}input,select,button{max-width:100%;font:inherit;padding:9px}button{background:#16574b;color:white;border:0;border-radius:8px}button:disabled{opacity:.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}figure{margin:0;background:#eef3ef;border-radius:8px;padding:8px}img{width:100%;height:195px;object-fit:contain;background:#152422}small{color:#536460}.muted{background:#eceeee}p{line-height:1.5}
+
+figure{margin:0;padding:0;overflow:hidden;background:white;border:1px solid #cedbd6;border-radius:14px}
+.photo{position:relative;background:#162824}.photo img{display:block;height:auto;width:100%;max-height:300px}
+.badge{position:absolute;right:8px;top:8px;padding:6px 10px;border-radius:9px;background:#fff;color:#134b41;font-weight:800;font-size:21px;box-shadow:0 1px 5px #0004}
+figcaption{padding:12px}figcaption h3{margin:0;font-size:21px}figcaption ul{padding:0;margin:10px 0 0;list-style:none}figcaption li{border-top:1px solid #e3e9e6;padding:8px 0}li strong,li small{display:block}.pass{color:#186746}.review{color:#99422e}.unknown{color:#606b67}#score{font-size:25px} @media(max-width:580px){.grid{grid-template-columns:1fr}}
+</style><main><h1>RunScope</h1><section><h2>달리기 영상 분석</h2><p>측면에 고정한 카메라로 촬영한 트레드밀 영상의 첫 15초를 분석합니다.</p><form id="form"><label id="pairEntry">Mac 연결 코드 <input id="key" type="password" required></label><div id="pairSaved" hidden>이 Mac 연결 기억됨 <button type="button" id="forget">연결 변경</button></div><label>영상 <input id="video" type="file" accept="video/*" required></label><label>트레드밀 속도 <input id="speed" type="number" min=".1" max="40" step=".1" required> km/h</label><button id="go">분석하기</button></form><p id="status" role="status"></p></section><section id="report" hidden><h2>대표 보폭 · 4단계 분석</h2><b id="score"></b><p id="detail"></p><div id="presets"><button type="button" id="compare">최고·최저 함께 보기</button> <button type="button" id="best">최고점 보폭</button> <button type="button" id="worst">최저점 보폭</button> <button type="button" id="low">단계별 최저점</button></div><label>보폭 <select id="stride"></select></label><div class="grid" id="cards"></div><p id="whole"></p><small>장면 점수는 동작 체크 3개의 충족률, 세트 점수는 전체 12개의 충족률입니다. % 이동량은 가로는 화면 너비, 세로는 화면 높이 기준입니다. 방향 항목은 영상에서 관찰된 움직임을 표시하며 자세 등급으로 검증되지 않았습니다.</small><p class="muted">이지 시점의 오차가 커서 회복 장면의 체크 결과는 참고용이며 접지시간·제동 비율은 판단을 보류합니다.</p></section></main><script>
+const el=k=>document.getElementById(k);let result;
+const sideName=s=>s.side==='left'?'왼발':'오른발';
+function pairing(known){
+ el('pairEntry').hidden=known;el('pairEntry').style.display=known?'none':'block';
+ el('key').required=!known;el('pairSaved').hidden=!known;
+ if(known)el('key').value='';
+}
+pairing("{{ 'yes' if paired else 'no' }}"==='yes');
+el('forget').onclick=async()=>{const r=await fetch('/forget',{method:'POST',headers:{'X-RunScope-Browser':'1'}});if(r.ok)pairing(false)};
+function lowSet(){
+ return result.strides.filter(s=>s.set_score!=null).sort((a,b)=>a.set_score-b.set_score||a.scenes[0].ms-b.scenes[0].ms)[0];
+}
+function lowScenes(){
+ return [1,2,3,4].map(phase=>result.strides.flatMap(s=>s.scenes.filter(r=>r.stage===phase&&r.scene_score!=null)
+   .map(r=>({s,r}))).sort((a,b)=>a.r.scene_score-b.r.scene_score||a.r.ms-b.r.ms)[0]);
+}
+function compareSets(){
+ const best=result.strides.find(s=>s.id===result.best_id),worst=lowSet();
+ el('cards').replaceChildren();
+ el('best').disabled=!best;el('worst').disabled=!worst;
+ el('score').textContent=best?'최고 '+best.set_score+'점 · 최저 '+worst.set_score+'점':'채점 가능한 완전한 보폭 없음';
+ el('detail').textContent='검출 '+result.strides.length+'보폭 · 비교 가능 '+result.eligible+'세트';
+ if(!best)return;
+ const groups=best.id===worst.id?[['최고·최저 동일 보폭',best]]:[['최고점 보폭',best],['최저점 보폭',worst]];
+ for(const [title,s] of groups){
+   const heading=document.createElement('h3');heading.style.gridColumn='1 / -1';
+   heading.textContent=title+' · '+s.id+' '+sideName(s)+' · '+s.set_score+'점';el('cards').append(heading);
+   renderCards(s.scenes.map(r=>({s,r})));
+ }
+}
+function show(mode='stride'){
+ const mixed=mode==='low';
+ const s=result.strides[+el('stride').value];
+ const worst=lowSet(), entries=mixed?lowScenes():s.scenes.map(r=>({s,r}));
+ el('best').disabled=!result.best_id;el('worst').disabled=!worst;
+ el('score').textContent=mixed?'단계별 최저점 장면':((s.id===result.best_id&&s.id===worst?.id?'최고·최저 동점':s.id===worst?.id?'최저점 보폭':s.id===result.best_id?'최고점 보폭':'선택한 보폭')+' · '+s.id+' '+sideName(s)+' · '+(s.set_score==null?'채점 보류':s.set_score+'점'));
+ el('detail').textContent=mixed?'각 단계에서 점수가 가장 낮은 장면입니다. 서로 다른 보폭일 수 있으며 동점이면 먼저 나온 장면을 표시합니다.':('검출 '+result.strides.length+'보폭 · 비교 가능 '+result.eligible+'세트. 같은 발의 연속된 장면입니다.');
+ el('cards').replaceChildren();
+ renderCards(entries);
+}
+function renderCards(entries){
+ const states={pass:'✓ 충족',review:'× 미충족',unknown:'— 판단 불가'};
+ for(const [i,entry] of entries.entries()){
+   if(!entry){const note=document.createElement("p");note.textContent=["착지","제동","추진","회복"][i]+" · 채점 가능한 장면 없음";el("cards").append(note);continue}
+   const {s:owner,r}=entry;
+   const f=document.createElement('figure'),photo=document.createElement('div'),im=new Image();
+   photo.className='photo';im.src='data:image/jpeg;base64,'+r.jpg;im.alt=['착지','제동','추진','회복'][r.stage-1];
+   const badge=document.createElement('span');badge.className='badge';
+   badge.textContent=r.scene_score==null?'점수 보류':r.scene_score+'점';
+   const cap=document.createElement('figcaption'),heading=document.createElement('h3'),meta=document.createElement('small');
+   heading.textContent=im.alt;meta.textContent=owner.id+' · '+sideName(owner)+' · F'+r.frame+' · '+(r.ms/1000).toFixed(3)+'초';
+   const list=document.createElement('ul');
+   for(const item of r.checks){
+     const li=document.createElement('li'),label=document.createElement('strong'),value=document.createElement('small');
+     label.className=item.state;label.textContent=states[item.state]+' · '+item.title;
+     value.textContent=item.detail;li.append(label,value);list.append(li);
+   }
+   photo.append(im,badge);cap.append(heading,meta,list);f.append(photo,cap);el('cards').append(f)
+ }
+}
+function selectSet(id){
+ const index=result.strides.findIndex(s=>s.id===id);
+ if(index>=0){el('stride').selectedIndex=index;show()}
+}
+el('compare').onclick=compareSets;
+el('best').onclick=()=>selectSet(result.best_id);
+el('worst').onclick=()=>selectSet(lowSet()?.id);
+el('low').onclick=()=>show('low');
+el('stride').onchange=()=>show();
+el('form').onsubmit=async e=>{e.preventDefault();el('go').disabled=true;el('report').hidden=true;el('status').textContent='포즈와 4단계를 분석하고 있습니다.';try{const d=new FormData();d.append('video',el('video').files[0]);d.append('speed',el('speed').value);const res=await fetch('/analyze',{method:'POST',headers:{'X-RunScope-Browser':'1','X-RunScope-Key':el('key').value.trim()},body:d});if(res.status===413)throw Error('300 MB 이하 영상을 선택하세요.');result=await res.json();if(!res.ok){if(res.status===403)pairing(false);throw Error(result.error)}pairing(true);el('detail').textContent=result.best_id?'검출 '+result.strides.length+'보폭 중 순위를 비교할 수 있는 '+result.eligible+'세트. 같은 발의 연속된 네 장면입니다.':'네 장면과 12개 채점 항목을 모두 확인할 수 없어 대표 세트 선정을 보류합니다.';el('whole').textContent='영상 전체 착지 기준 충족률 · '+(result.score==null?'판단 불가':result.score+'%')+' ('+result.passed+'/'+result.valid+'보폭)';el('stride').replaceChildren(...result.strides.map((s,i)=>new Option(s.id+' · '+(s.side==='left'?'왼발':'오른발')+(s.id===result.best_id?' · 대표':''),i)));el('stride').selectedIndex=Math.max(0,result.strides.findIndex(s=>s.id===result.best_id));compareSets();el('report').hidden=false;el('status').textContent='분석 완료';}catch(err){el('status').textContent=err.message}finally{el('go').disabled=false}};
+</script></html>

@@ -1,0 +1,6 @@
+﻿held_out_subject,training_sequences,validation_sequences,landing_f1,landing_precision,landing_recall,event_recall,negative_sequence_false_alarm_rate,peak_onset_mae_ms
+PKFC,77,14,0.0,0.0,0.0,0.14285714285714285,0.0,65.78146362304688
+PKLP,65,26,0.0,0.0,0.0,0.0,0.0,55.36228942871094
+PKLT,64,27,0.0,0.0,0.0,0.06666666666666667,0.0,56.93946075439453
+PKMT,77,14,0.0,0.0,0.0,0.0,0.0,46.9180793762207
+PKRY,81,10,0.0,0.0,0.0,0.0,0.16666666666666666,55.81714630126953

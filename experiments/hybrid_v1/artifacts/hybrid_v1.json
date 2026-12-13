@@ -1,0 +1,38 @@
+{
+  "experiment": "hybrid_v1",
+  "selected_deployment_config": "tcn_landing_equal_others",
+  "classwise_tcn_weights": [
+    0.75,
+    0.5,
+    0.5,
+    0.5
+  ],
+  "class_order": [
+    "landing",
+    "braking",
+    "propulsion",
+    "recovery"
+  ],
+  "boundary_component": {
+    "path": "experiments/boundary_regression_v1/artifacts/boundary_regression_v1.joblib",
+    "sha256": "d62a7c141de5e3dfd41954d89c60fb325dcc8bcc6d9f886f2dd421b990031b15"
+  },
+  "tcn_component": {
+    "path": "experiments/temporal_tcn_v1/artifacts/temporal_tcn_v1.pt",
+    "sha256": "1c793d9294a91a1e74beb68fa5a9fce5c9e6acc22b97c6019222f9c6f6ac391a"
+  },
+  "decoder": "monotonic 4-1-2-3-4 Viterbi",
+  "development_subjects": [
+    "Subj05",
+    "Subj06",
+    "Subj07",
+    "Subj08",
+    "Subj09",
+    "Subj10",
+    "Subj12"
+  ],
+  "forbidden_subjects": [
+    "Subj04",
+    "Subj11"
+  ]
+}

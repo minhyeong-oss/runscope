@@ -1,0 +1,6 @@
+{
+  "pose_landmarker_full.task": "4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad",
+  "temporal_tcn_v1.pt": "1c793d9294a91a1e74beb68fa5a9fce5c9e6acc22b97c6019222f9c6f6ac391a",
+  "boundary_regression_v1.joblib": "d62a7c141de5e3dfd41954d89c60fb325dcc8bcc6d9f886f2dd421b990031b15",
+  "hybrid_v1.json": "7139ac39c1a95ea9b09ed6122c0717fb2d1788d5254738e899948c8b3eb7e008"
+}

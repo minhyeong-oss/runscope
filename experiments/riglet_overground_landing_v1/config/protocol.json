@@ -1,0 +1,33 @@
+{
+  "experiment": "riglet_overground_landing_v1",
+  "created_kst": "2026-11-25",
+  "source_dataset": "Riglet et al. 2024 Overground_Run",
+  "source_doi": "10.6084/m9.figshare.25592865.v1",
+  "split_unit": "participant",
+  "requested_ratio": "70:15:15",
+  "realized_ratio": "21:4:5 participants (70.0%:13.3%:16.7%)",
+  "split_seed": "RunScope-Riglet-Overground-v1-2026-11-25",
+  "train_subjects": [
+    "RC020", "LD002", "LF003", "MR015", "CF027", "RV028", "JS009",
+    "AJ026", "BD004", "LM012", "PQ006", "GQ016", "CL007", "LL011",
+    "YX024", "PC008", "TK029", "DC005", "RC023", "SM019", "DA013"
+  ],
+  "validation_subjects": ["HN021", "TB030", "GM001", "BL025"],
+  "test_subjects": ["GF022", "LA014", "HS018", "OB010", "SA017"],
+  "test_policy": "Never fit, normalize, tune, select, calibrate, or early-stop using test participants.",
+  "input_modalities": ["3D marker trajectories projected to sagittal Y-Z coordinates"],
+  "forbidden_model_inputs": ["ground reaction force", "force-derived events"],
+  "label_definition": "Per-side vertical-GRF rising edge at max(5% of trial-side peak, 0.5 normalized force units)",
+  "point_frequency_hz": 100,
+  "source_video_frequency_hz": 50,
+  "primary_tolerance_ms": 20,
+  "secondary_tolerances_ms": [10, 40, 60],
+  "candidate_models": ["hist_gradient_boosting", "temporal_tcn"],
+  "selection_rule": "Highest participant-macro validation F1 at 20 ms, then pooled F1 at 20 ms, then lower MAE",
+  "random_seed": 20261125,
+  "notes": [
+    "This protocol supersedes neither the Twente split nor its historical results.",
+    "The Riglet test is evaluated once after the model and probability threshold are frozen.",
+    "Marker-domain performance is not equivalent to RGB markerless-video performance."
+  ]
+}

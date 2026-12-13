@@ -1,0 +1,4 @@
+﻿candidate,validation_macro_f1,max_leaf_nodes,max_depth,learning_rate,max_iter,l2_regularization,iterations_used
+1,0.9640228289716541,15,6,0.08,180,1.0,180
+2,0.9628682983120473,31,8,0.08,220,1.5,195
+3,0.9615581666405189,63,10,0.06,260,2.0,162

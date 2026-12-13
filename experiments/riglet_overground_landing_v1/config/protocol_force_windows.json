@@ -1,0 +1,12 @@
+{
+  "base_protocol": "protocol.json",
+  "requested_ratio": "70:15:15",
+  "split_unit": "participant",
+  "supervised_radius_samples": 15,
+  "point_frequency_hz": 100,
+  "primary_tolerance_ms": 20,
+  "secondary_tolerances_ms": [10, 40, 60],
+  "force_label_source": "Processed side-specific vertical GRF with the inherited threshold rule",
+  "evaluation_scope": "Full-trial marker inference; score only the matching side within 150 ms of a force-confirmed event. Ignore predictions outside those windows, because off-plate contacts do not have force ground truth.",
+  "selection_rule": "Highest participant-macro validation F1 at 20 ms, then pooled F1 at 20 ms, then lower matched MAE"
+}
